@@ -1,0 +1,14 @@
+{
+ "W_all": {
+  "first order": 1.2894268375820457,
+  "cell-calibrated": 1.0355263753754387,
+  "max_phi": 0.27925268031909267,
+  "stiff_factor_at_full": 2.1088018348409365
+ },
+ "SiC_all": {
+  "first order": 1.2899106861931613,
+  "cell-calibrated": 1.03644165470992,
+  "max_phi": 0.27925268031909267,
+  "stiff_factor_at_full": 2.111647781155034
+ }
+}
