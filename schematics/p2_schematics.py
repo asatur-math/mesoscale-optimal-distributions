@@ -10,12 +10,15 @@ EP, WC, ZC, CC = "#e9dcc3", "#222222", "#1a9850", "#c8803f"
 # ------------------------------------------------------------------ Problem 1
 d = json.load(open("../designs/beam_W_all.json"))
 P = np.array([p[:3] for p in d["particles"]], float)
-fig = plt.figure(figsize=(7.4, 2.8))
+fig = plt.figure(figsize=(7.4, 2.3))
 ax = fig.add_axes([0.0, 0.0, 0.74, 1.0]); ax.axis("off")
-Ls, Hs = 100.0, 14.0                                  # drawing units: length 1 m -> 100, height 50 mm -> 9 (exaggerated)
+Ls, Hs = 100.0, 8.0                                   # drawing units: length 1 m -> 100, height 50 mm -> 8 (exaggerated 1.6 times)
 ax.add_patch(Rectangle((0, -Hs / 2), Ls, Hs, fc=EP, ec="k", lw=0.7))
 xs = P[:, 0] * Ls; zs = P[:, 2] / 0.025 * (Hs / 2)
-ax.scatter(xs, zs, s=4, color=WC, lw=0, zorder=3)
+ax.scatter(xs, zs, s=1.6, color=WC, lw=0, zorder=3)
+# position of the cross-section (b)
+ax.plot([Ls / 2, Ls / 2], [-Hs / 2 - 1.2, Hs / 2 + 1.2], color="0.35", ls="--", lw=0.6, zorder=4)
+ax.text(Ls / 2 + 0.8, -Hs / 2 - 1.0, "(b)", fontsize=7, color="0.25", va="top")
 # supports
 ax.add_patch(Polygon([[0, -Hs / 2], [-2.2, -Hs / 2 - 3.2], [2.2, -Hs / 2 - 3.2]], fc="0.75", ec="k", lw=0.6))
 ax.add_patch(Polygon([[Ls, -Hs / 2], [Ls - 2.2, -Hs / 2 - 2.6], [Ls + 2.2, -Hs / 2 - 2.6]], fc="0.75", ec="k", lw=0.6))
@@ -32,10 +35,10 @@ ax.annotate("", xy=(0, -Hs / 2 - 6.5), xytext=(Ls, -Hs / 2 - 6.5), arrowprops=di
 ax.text(Ls / 2, -Hs / 2 - 7.6, "$l = 1$ m", ha="center", va="top")
 ax.text(Ls / 2, -Hs / 2 - 11.5, "tungsten: outer level pair over $0.22 \\leq x/l \\leq 0.79$, second level pair over $0.42 \\leq x/l \\leq 0.63$",
         ha="center", va="top", fontsize=6.5)
-ax.set_xlim(-6, 106); ax.set_ylim(-22, 22)
-ax.text(-5, 20, "(a) side view (height exaggerated)", fontsize=8)
+ax.set_xlim(-6, 106); ax.set_ylim(-19, 16)
+ax.text(-5, 14.5, "(a) side view (height exaggerated)", fontsize=8)
 # cross-section at mid-span with lattice sites
-a2 = fig.add_axes([0.76, 0.12, 0.22, 0.78]); a2.set_aspect("equal"); a2.axis("off")
+a2 = fig.add_axes([0.76, 0.06, 0.22, 0.9]); a2.set_aspect("equal"); a2.axis("off")
 a2.add_patch(Rectangle((-25, -25), 50, 50, fc=EP, ec="k", lw=0.7))
 ys = -21.0 + 6 * np.arange(8); zl = [21.5, 15.5, 9.5, 3.5]
 mid = np.abs(P[:, 0] - 0.5) < 0.00625 / 2 + 1e-9
@@ -44,9 +47,12 @@ for z in zl:
     for s in (1, -1):
         filled = (round(s * z, 1) in occ)
         for y in ys:
-            a2.add_patch(Circle((y, s * z), 2.5, fc=WC if filled else "w", ec="0.4", lw=0.4))
+            if filled:
+                a2.add_patch(Circle((y, s * z), 2.5, fc=WC, ec=WC, lw=0.3))
+            else:                                                   # empty lattice site
+                a2.plot(y, s * z, ".", color="0.6", ms=1.5)
 a2.text(0, 27.5, "$b = 50$ mm", ha="center", fontsize=7); a2.text(28, 0, "$H = 50$ mm", rotation=90, va="center", fontsize=7)
-a2.text(0, -29, "(b) cross-section at $x = l/2$:\nlattice sites ($d = 5$ mm, gap $1$ mm);\nfilled: tungsten", ha="center", va="top", fontsize=6.5)
+a2.text(0, -29, "(b) cross-section at $x = l/2$:\nblack: tungsten ($d = 5$ mm),\ngray dots: empty lattice sites", ha="center", va="top", fontsize=6.5)
 a2.set_xlim(-32, 32); a2.set_ylim(-42, 32)
 fig.savefig(OUT + "schematic_beam.pdf")
 
